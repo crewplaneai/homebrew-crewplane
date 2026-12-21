@@ -3,16 +3,10 @@ class Crewplane < Formula
 
   desc "Markdown-native control plane for AI coding CLIs"
   homepage "https://github.com/crewplaneai/crewplane"
-  url "https://files.pythonhosted.org/packages/d5/e3/6f25785dbd0e2135ce1d252844cbda983196b76c173425e4d3669d43e933/crewplane-0.4.4.tar.gz"
-  sha256 "6be1ccde9393d3a2f36e60d3ac5f422e07be988564a4293dc79d5121b6bce4f0"
+  url "https://files.pythonhosted.org/packages/3d/7b/ee7444f0a5ba4d430e17341797ead589d6d1c981bbb95e7d829e03a1d26c/crewplane-0.4.5.tar.gz"
+  sha256 "49396648b3d0d95b31f3eef59eb33ba114d632b508f364082f5e153c8adbf597"
   license "Apache-2.0"
   head "https://github.com/crewplaneai/crewplane.git", branch: "master"
-
-  bottle do
-    root_url "https://github.com/crewplaneai/homebrew-crewplane/releases/download/crewplane-0.4.4"
-    sha256 cellar: :any, arm64_tahoe:  "17b1720f67d04e99dc1478da43267e2224d3b8e90d8f8a5e13ae5f7d8c97fae2"
-    sha256 cellar: :any, x86_64_linux: "ca11f3750a6c1925077c65545ac25d171e0898b6b502a488b51bef2c6783bf38"
-  end
 
   depends_on "maturin" => :build
   depends_on "rust" => :build
@@ -42,6 +36,16 @@ class Crewplane < Formula
   resource "trove-classifiers" do
     url "https://files.pythonhosted.org/packages/7c/a4/81502f486f01db95bc8320646a8a12511f5e556cb63d5e224d91816605c4/trove_classifiers-2026.6.1.19-py3-none-any.whl"
     sha256 "ab4c4ec93cc4a4e7815fa759906e05e6bb3f2fbd92ea0f897288c6a43efd15b3"
+  end
+
+  resource "cython" do
+    url "https://files.pythonhosted.org/packages/27/c1/b51acd1bb1f807c6a8b7ac3b2f1cd9b65bdea8a54daa4423e4bd4060c66d/cython-3.3.2-py3-none-any.whl"
+    sha256 "93ebae3f7d1cd0ce5e49cdc8df2e83c54596fe2f1971767738efb78f43e4032b"
+  end
+
+  resource "setuptools" do
+    url "https://files.pythonhosted.org/packages/ef/55/6dc6d6bb953bdfc52519a0059592c52b6e3b8ad51cf8256dffceb55b0610/setuptools-84.2.1-py3-none-any.whl"
+    sha256 "ca140b45d5325a9478f880e351484f62fef15f336462e449ca0c03c873d589c2"
   end
 
   resource "annotated-doc" do
@@ -155,17 +159,28 @@ class Crewplane < Formula
       pathspec
       pluggy
       trove-classifiers
+      cython
+      setuptools
     ]
 
     venv = virtualenv_create(libexec, python3)
     venv.pip_install build_resources.map { |resource_name| resource(resource_name) }
-    venv.pip_install resources.reject { |resource| build_resources.include?(resource.name) }
+    # Use the pinned wheels so PyYAML's build does not compile Cython itself.
+    venv.pip_install resource("pyyaml"), build_isolation: false
+    installed_resources = build_resources + ["pyyaml"]
+    venv.pip_install resources.reject { |resource| installed_resources.include?(resource.name) }
     venv.pip_install buildpath/"plugins/crewplane-ollama", build_isolation: false
     venv.pip_install_and_link buildpath, build_isolation: false
   end
 
   test do
     assert_match "Usage", shell_output("#{bin}/crewplane --help")
-    system libexec/"bin/python", "-c", "from crewplane_ollama import OLLAMA; assert OLLAMA.provider_kind == 'ollama'"
+    system libexec/"bin/python", "-c", <<~PYTHON
+      import yaml
+      from crewplane_ollama import OLLAMA
+
+      assert OLLAMA.provider_kind == "ollama"
+      assert yaml.load("value: 42", Loader=yaml.CSafeLoader) == {"value": 42}
+    PYTHON
   end
 end
