@@ -3,16 +3,10 @@ class Crewplane < Formula
 
   desc "Markdown-native control plane for AI coding CLIs"
   homepage "https://github.com/crewplaneai/crewplane"
-  url "https://files.pythonhosted.org/packages/3d/7b/ee7444f0a5ba4d430e17341797ead589d6d1c981bbb95e7d829e03a1d26c/crewplane-0.4.5.tar.gz"
-  sha256 "49396648b3d0d95b31f3eef59eb33ba114d632b508f364082f5e153c8adbf597"
+  url "https://files.pythonhosted.org/packages/79/dd/bb3bc7ee016580f0a8f365124c3608960d19bf57912128128ff85a37a9e5/crewplane-0.4.6.tar.gz"
+  sha256 "065d2a1b103a540144a4fae3f4e1c6d4551527a4a05457b7a2e9c0657f168ea5"
   license "Apache-2.0"
   head "https://github.com/crewplaneai/crewplane.git", branch: "master"
-
-  bottle do
-    root_url "https://github.com/crewplaneai/homebrew-crewplane/releases/download/crewplane-0.4.5"
-    sha256 cellar: :any, arm64_tahoe:  "97829211e6264011b9f6efb35322cae5c33654f8c0e11089f73a9bbc9d69699e"
-    sha256 cellar: :any, x86_64_linux: "2ff8e303c3e700d965737f2cc480932fc3573f44e29656ccfcf07aff1e583a99"
-  end
 
   depends_on "maturin" => :build
   depends_on "rust" => :build
