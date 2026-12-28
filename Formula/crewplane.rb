@@ -8,6 +8,12 @@ class Crewplane < Formula
   license "Apache-2.0"
   head "https://github.com/crewplaneai/crewplane.git", branch: "master"
 
+  bottle do
+    root_url "https://github.com/crewplaneai/homebrew-crewplane/releases/download/crewplane-0.4.6"
+    sha256 cellar: :any, arm64_tahoe:  "385b7ffcd8842beb82f0f58cd75ccbf306f11b2e3ca670e259fef956366a915b"
+    sha256 cellar: :any, x86_64_linux: "0199645f3dd1296dff4248e943be71eaf605ce9afe219d505388e8e21ea93e2c"
+  end
+
   depends_on "maturin" => :build
   depends_on "rust" => :build
   depends_on "libyaml"
